@@ -3,7 +3,8 @@
 # (TARGET_KERNEL_EXT_MODULES) and by any "make -C <kernel> M=<this dir>" build.
 KERNEL_SRC ?= /lib/modules/$(shell uname -r)/build
 M ?= $(shell pwd)
-KBUILD_OPTIONS += KBUILD_EXTRA_SYMBOLS="$(OUT_DIR)/../sapphire-modules/xiaomi/opensource/miev/Module.symvers"
+MODULE_DIR := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
+KBUILD_OPTIONS += KBUILD_EXTRA_SYMBOLS="$(MODULE_DIR)/../miev/Module.symvers"
 
 all: modules
 

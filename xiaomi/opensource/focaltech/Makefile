@@ -3,7 +3,8 @@
 # (TARGET_KERNEL_EXT_MODULES) and by any "make -C <kernel> M=<this dir>" build.
 KERNEL_SRC ?= /lib/modules/$(shell uname -r)/build
 M ?= $(shell pwd)
-KBUILD_OPTIONS += KBUILD_EXTRA_SYMBOLS="$(OUT_DIR)/../sapphire-modules/xiaomi/opensource/lct_tp/Module.symvers $(OUT_DIR)/../sapphire-modules/xiaomi/opensource/xiaomi_touch/Module.symvers"
+MODULE_DIR := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
+KBUILD_OPTIONS += KBUILD_EXTRA_SYMBOLS="$(MODULE_DIR)/../lct_tp/Module.symvers $(MODULE_DIR)/../xiaomi_touch/Module.symvers $(MODULE_DIR)/qpnp-smb5-stock.symvers"
 
 all: modules
 
