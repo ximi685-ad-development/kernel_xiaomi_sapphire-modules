@@ -70,6 +70,7 @@
 #include "lct_tp_work.h"
 #include "lct_tp_grip_area.h"
 #include "lct_tp_gesture.h"
+#include <linux/xiaomi_touch.h>
 #include "xiaomi_touch.h"
 
 /*****************************************************************************
@@ -108,6 +109,11 @@
 
 #define FTS_MAX_COMPATIBLE_TYPE			 4
 #define FTS_MAX_COMMMAND_LENGTH			 16
+
+/* Gesture enable bits (Xiaomi touch API TOUCH_MODE_*_GESTURE) */
+#define GESTURE_DOUBLETAP_EN   (1 << GESTURE_BIT_DOUBLETAP)
+#define GESTURE_SINGLETAP_EN   (1 << GESTURE_BIT_SINGLETAP)
+#define GESTURE_FOD_EN         (1 << GESTURE_BIT_FOD)
 
 #define FTS_MAX_TOUCH_BUF				   4096
 
@@ -222,7 +228,6 @@ struct fts_ts_data {
 	bool prc_support;
 	bool prc_mode;
 	bool esd_support;
-	bool aod_changed;
 	bool gesture_mode;	  /* gesture enable or disable, default: disable */
 	u8 gesture_bmode;	   /*gesture buffer mode*/
 	bool lct_gesture_mode;  /* double-tap wakeup requested via lct_tp */
@@ -255,8 +260,7 @@ struct fts_ts_data {
 	struct pinctrl_state *pins_release;
 #endif
 	/* Xiaomi FOD */
-	int fod_status;		 /* Touch_Fod_Enable: -1 = never set */
-	int fod_icon_status;	/* Touch_FodIcon_Enable */
+	int fod_status;		 /* TOUCH_MODE_FOD_PRESS_GESTURE: -1 = never set */
 	bool fod_enabled;
 	bool finger_in_fod;
 	bool fod_finger_skip;
@@ -264,12 +268,19 @@ struct fts_ts_data {
 	struct mutex fod_mutex;
 	bool point_id_changed;
 	bool fod_pressed;
-	int nonui_status;	   /* Touch_Nonui_Mode */
+	int fod_press_reported;	 /* last state sent to oneshot sensor */
+	int nonui_mode;		 /* TOUCH_MODE_NONUI_MODE */
+	int report_rate;	 /* TOUCH_MODE_REPORT_RATE */
+	u8 gesture_status;	 /* GESTURE_*_EN bits */
 	u8 old_point_id;
 	void *notifier_cookie;
-	int palm_sensor_switch;
-	struct device *fts_touch_dev;
-	struct class *fts_tp_class;
+	struct xiaomi_touch_interface xiaomi_touch;
+};
+
+enum GESTURE_MODE_TYPE {
+	GESTURE_BIT_DOUBLETAP = 0,
+	GESTURE_BIT_SINGLETAP = 1,
+	GESTURE_BIT_FOD = 2,
 };
 
 enum _FTS_BUS_TYPE {
@@ -338,6 +349,7 @@ int fts_gesture_resume(struct fts_ts_data *ts_data);
 int fts_gesture_reg_write(u8 mask, bool enable);
 int fts_fod_reg_write(u8 mask, bool enable);
 void fts_fod_recovery(void);
+void fts_update_fod_press_status(int value);
 
 /* Apk and functions */
 int fts_create_apk_debug_channel(struct fts_ts_data *);

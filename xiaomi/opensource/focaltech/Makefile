@@ -4,7 +4,7 @@
 KERNEL_SRC ?= /lib/modules/$(shell uname -r)/build
 M ?= $(shell pwd)
 MODULE_DIR := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
-KBUILD_OPTIONS += KBUILD_EXTRA_SYMBOLS="$(MODULE_DIR)/../lct_tp/Module.symvers $(MODULE_DIR)/../xiaomi_touch/Module.symvers $(MODULE_DIR)/qpnp-smb5-stock.symvers"
+KBUILD_OPTIONS += KBUILD_EXTRA_SYMBOLS="$(MODULE_DIR)/../lct_tp/Module.symvers $(MODULE_DIR)/qpnp-smb5-stock.symvers"
 
 all: modules
 

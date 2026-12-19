@@ -1249,13 +1249,6 @@ static int start_test_ft5452(void)
 		if ((ret < 0) || (false == temp_result)) {
 			test_result = false;
 			fts_ftest->test_item[FTS_RAWDATA_TEST].testresult = RESULT_NG;
-#ifdef CONFIG_MIEV
-#ifdef CONFIG_BUILD_QGKI
-#ifdef CONFIG_TOUCHSCREEN_XIAOMI_TOUCHFEATURE
-			xiaomi_touch_mievent_report_str(TOUCH_EVENT_OPENTEST_FAIL, 0, "TpOpenTestFail", "focal");
-#endif
-#endif
-#endif
 		} else
 			fts_ftest->test_item[FTS_RAWDATA_TEST].testresult = RESULT_PASS;
 	}
@@ -1291,13 +1284,6 @@ static int start_test_ft5452(void)
 		if ((ret < 0) || (false == temp_result)) {
 			test_result = false;
 			fts_ftest->test_item[FTS_SHORT_TEST].testresult = RESULT_NG;
-#ifdef CONFIG_MIEV
-#ifdef CONFIG_BUILD_QGKI
-#ifdef CONFIG_TOUCHSCREEN_XIAOMI_TOUCHFEATURE
-			xiaomi_touch_mievent_report_str(TOUCH_EVENT_SHORTTEST_FAIL, 0, "TpShortTestFail", "focal");
-#endif
-#endif
-#endif
 		} else
 			fts_ftest->test_item[FTS_SHORT_TEST].testresult = RESULT_PASS;
 	}

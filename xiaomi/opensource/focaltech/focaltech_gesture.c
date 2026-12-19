@@ -228,9 +228,9 @@ static int fts_create_gesture_sysfs(struct device *dev)
 }
 
 /*
- * sapphire: only double-tap (wakeup, when enabled through lct_tp gesture)
- * and the single-tap code (AOD, or FOD icon tap while FOD is enabled) are
- * reported.
+ * sapphire: double-tap (wakeup, enabled through lct_tp or the new touch
+ * feature bool), single-tap (AOD) and FOD presses are reported to input
+ * and to the oneshot sensor sysfs nodes when their mode is enabled.
  */
 static void fts_gesture_report(struct input_dev *input_dev, int gesture_id)
 {
@@ -239,20 +239,24 @@ static void fts_gesture_report(struct input_dev *input_dev, int gesture_id)
 	FTS_DEBUG("gesture_id:0x%x", gesture_id);
 	switch (gesture_id) {
 	case GESTURE_DOUBLECLICK:
-		if (!fts_data->lct_gesture_mode)
+		if (!fts_data->lct_gesture_mode &&
+			!(fts_data->gesture_status & GESTURE_DOUBLETAP_EN))
 			return;
+		notify_oneshot_sensor(ONESHOT_SENSOR_DOUBLE_TAP, 1);
 		gesture = KEY_WAKEUP;
 		FTS_INFO("Gesture Code=%d", gesture);
 		break;
-	case GESTURE_AOD:
-		gesture = KEY_GESTURE_AOD;
-		if (fts_data->aod_changed) {
-			FTS_INFO("AOD Code=%d", gesture);
-		} else if (fts_data->fod_icon_status && fts_data->fod_enabled) {
-			FTS_INFO("Click Code=%d", gesture);
-		} else {
+	case GESTURE_FOD:
+		if (!(fts_data->gesture_status & GESTURE_FOD_EN))
 			return;
-		}
+		fts_update_fod_press_status(1);
+		return;
+	case GESTURE_AOD:
+		if (!(fts_data->gesture_status & GESTURE_SINGLETAP_EN))
+			return;
+		notify_oneshot_sensor(ONESHOT_SENSOR_SINGLE_TAP, 1);
+		gesture = KEY_GESTURE_AOD;
+		FTS_INFO("Click Code=%d", gesture);
 		break;
 	default:
 		return;
@@ -287,7 +291,7 @@ int fts_gesture_readdata(struct fts_ts_data *ts_data, u8 *touch_buf)
 	struct input_dev *input_dev = ts_data->input_dev;
 	struct fts_gesture_st *gesture = &fts_gesture_data;
 
-	if (!ts_data->suspended || (!ts_data->gesture_mode && !ts_data->aod_changed))
+	if (!ts_data->suspended || !ts_data->gesture_mode)
 		return -EINVAL;
 
 	/*

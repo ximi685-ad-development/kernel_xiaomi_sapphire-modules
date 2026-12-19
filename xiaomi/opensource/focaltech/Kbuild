@@ -8,15 +8,17 @@ XM_SRC := $(if $(filter /%,$(src)),$(src),$(srctree)/$(src))
 #
 # Imports from rebuilt/stock modules; build with
 #   KBUILD_EXTRA_SYMBOLS="<opensource>/lct_tp/Module.symvers
-#                         <opensource>/xiaomi_touch/Module.symvers
 #                         <this dir>/qpnp-smb5-stock.symvers"
+# register_xiaomi_touch_client/notify_oneshot_sensor resolve from the
+# in-tree xiaomi-touch driver (Module.symvers in the kernel build tree);
 # panel_event_notifier resolves from the msm-kernel out/Module.symvers.
 
 STOCK_ROOT := /home/work/mnt/miui_codes1/build_home_rom-odm-merged/kernel_platform/msm-kernel
 ccflags-y += -fmacro-prefix-map=$(XM_SRC)/=$(STOCK_ROOT)/../../vendor/qcom/opensource/touch-drivers/./fts_touch_i2c/
-ccflags-y += -I$(XM_SRC)/../lct_tp -I$(XM_SRC)/../xiaomi_touch -I$(XM_SRC)/../xiaomi_touch/include
-# only for the miev prototypes pulled in by xiaomi_touch.h (no miev import)
-ccflags-y += -DCONFIG_MIEV_MODULE=1
+ccflags-y += -I$(XM_SRC)/../lct_tp
+# drivers/input/touchscreen/xiaomi/xiaomi_touch.h (client register helpers,
+# struct xiaomi_touch_interface, oneshot sensor types) lives in the kernel tree
+ccflags-y += -I$(srctree)/drivers/input/touchscreen/xiaomi
 
 obj-m += focaltech_ts_i2c.o
 focaltech_ts_i2c-objs := focaltech_core.o \

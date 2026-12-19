@@ -1243,13 +1243,6 @@ int fts_upgrade_bin(char *fw_name, bool force)
 
 	if (ret < 0) {
 		FTS_ERROR("upgrade fw bin failed");
-#ifdef CONFIG_MIEV
-#ifdef CONFIG_BUILD_QGKI
-#ifdef CONFIG_TOUCHSCREEN_XIAOMI_TOUCHFEATURE
-		xiaomi_touch_mievent_report_str(TOUCH_EVENT_FWLOAD_ERR, 0, "TpFirmwareLoadFail", "focal");
-#endif
-#endif
-#endif
 		fts_fwupg_reset_in_boot();
 		goto err_bin;
 	}
@@ -1929,13 +1922,6 @@ static int fts_get_fw_file_via_request_firmware(struct fts_upgrade *upg)
 		}
 	} else {
 		FTS_INFO("firmware(%s) request fail,ret=%d", fwname, ret);
-#ifdef CONFIG_MIEV
-#ifdef CONFIG_BUILD_QGKI
-#ifdef CONFIG_TOUCHSCREEN_XIAOMI_TOUCHFEATURE
-		xiaomi_touch_mievent_report_str(TOUCH_EVENT_FWLOAD_ERR, 0, "TpFirmwareLoadFail", "focal");
-#endif
-#endif
-#endif
 
 	}
 
