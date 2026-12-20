@@ -158,6 +158,9 @@ struct fp_device {
 	struct pinctrl_state *pins_reset_low;
 	struct pinctrl_state *pins_power_high;
 	struct pinctrl_state *pins_power_low;
+	bool irq_requested;
+	bool irq_wanted;
+	bool pocket_in;
 /**************************Pin******************************/
 };
 
@@ -176,6 +179,8 @@ void fp_power_off(struct fp_device *fp_dev);
 void fp_hw_reset(struct fp_device *fp_dev, u8 delay);
 void fp_enable_irq(struct fp_device *fp_dev);
 void fp_disable_irq(struct fp_device *fp_dev);
+void fp_irq_set_hw(struct fp_device *fp_dev, bool enable);
+void fp_set_pocket_mode(bool in_pocket);
 void fp_kernel_key_input(struct fp_device *fp_dev, struct fp_key *fp_key);
 
 #endif /* FP_DRIVER_H */

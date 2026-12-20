@@ -267,6 +267,12 @@ void fts_irq_enable(void)
 	FTS_FUNC_ENTER();
 	spin_lock_irqsave(&fts_data->irq_lock, irqflags);
 
+	if (fts_data->pocket_in) {
+		spin_unlock_irqrestore(&fts_data->irq_lock, irqflags);
+		FTS_FUNC_EXIT();
+		return;
+	}
+
 	if ((desc->depth == 1) || fts_data->irq_disabled) {
 		enable_irq(fts_data->irq);
 		fts_data->irq_disabled = false;
@@ -275,6 +281,39 @@ void fts_irq_enable(void)
 	spin_unlock_irqrestore(&fts_data->irq_lock, irqflags);
 	FTS_FUNC_EXIT();
 }
+
+/*
+ * Pocket judge: keep the touch IRQ disabled while the device is in a pocket.
+ * On pocket exit, re-enable it only if the driver would normally have it
+ * enabled (awake, or suspended in gesture mode for double-tap/FOD).
+ */
+void fts_pocket_set(bool in_pocket)
+{
+	struct fts_ts_data *ts_data = fts_data;
+	unsigned long irqflags;
+
+	if (!ts_data)
+		return;
+
+	spin_lock_irqsave(&ts_data->irq_lock, irqflags);
+	if (ts_data->pocket_in == in_pocket) {
+		spin_unlock_irqrestore(&ts_data->irq_lock, irqflags);
+		return;
+	}
+	ts_data->pocket_in = in_pocket;
+	spin_unlock_irqrestore(&ts_data->irq_lock, irqflags);
+
+	FTS_INFO("pocket %s", in_pocket ? "in" : "out");
+
+	if (in_pocket) {
+		fts_irq_disable();
+	} else if (get_lct_tp_work_status() && !ts_data->fw_loading &&
+		   (!ts_data->suspended ||
+		    (ts_data->gesture_mode && !ts_data->poweroff_on_sleep))) {
+		fts_irq_enable();
+	}
+}
+EXPORT_SYMBOL_GPL(fts_pocket_set);
 
 void fts_hid2std(void)
 {

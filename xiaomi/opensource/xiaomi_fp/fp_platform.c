@@ -162,26 +162,53 @@ void fp_hw_reset(struct fp_device *fp_dev, u8 delay_ms)
 	mdelay(delay_ms);
 }
 
-void fp_enable_irq(struct fp_device *fp_dev)
+void fp_irq_set_hw(struct fp_device *fp_dev, bool enable)
 {
-	if (1 == fp_dev->irq_enabled) {
-		pr_debug("irq already enabled\n");
-	} else {
+	if (!fp_dev->irq_requested)
+		return;
+
+	if (enable && !fp_dev->irq_enabled) {
 		enable_irq(fp_dev->irq_num);
 		fp_dev->irq_enabled = 1;
 		pr_debug("enable irq!\n");
-	}
-}
-
-void fp_disable_irq(struct fp_device *fp_dev)
-{
-	if (0 == fp_dev->irq_enabled) {
-		pr_debug("irq already disabled\n");
-	} else {
+	} else if (!enable && fp_dev->irq_enabled) {
 		disable_irq(fp_dev->irq_num);
 		fp_dev->irq_enabled = 0;
 		pr_debug("disable irq!\n");
 	}
+}
+
+void fp_enable_irq(struct fp_device *fp_dev)
+{
+	if (!fp_dev->irq_requested) {
+		pr_debug("irq not requested\n");
+		return;
+	}
+
+	fp_dev->irq_wanted = true;
+	if (fp_dev->pocket_in) {
+		pr_debug("irq enable deferred while in pocket\n");
+		return;
+	}
+
+	if (1 == fp_dev->irq_enabled)
+		pr_debug("irq already enabled\n");
+	else
+		fp_irq_set_hw(fp_dev, true);
+}
+
+void fp_disable_irq(struct fp_device *fp_dev)
+{
+	if (!fp_dev->irq_requested) {
+		pr_debug("irq not requested\n");
+		return;
+	}
+
+	fp_dev->irq_wanted = false;
+	if (0 == fp_dev->irq_enabled)
+		pr_debug("irq already disabled\n");
+	else
+		fp_irq_set_hw(fp_dev, false);
 }
 
 void fp_kernel_key_input(struct fp_device *fp_dev, struct fp_key *fp_key)

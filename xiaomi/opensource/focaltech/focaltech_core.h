@@ -220,6 +220,7 @@ struct fts_ts_data {
 	bool suspended;
 	bool fw_loading;
 	bool irq_disabled;
+	bool pocket_in;
 	bool power_disabled;
 	bool glove_mode;
 	bool cover_mode;
@@ -400,6 +401,7 @@ int fts_ex_mode_recovery(struct fts_ts_data *ts_data);
 
 void fts_irq_disable(void);
 void fts_irq_enable(void);
+void fts_pocket_set(bool in_pocket);
 int fts_gesture_switch(struct input_dev *dev, unsigned int type, unsigned int code, int value);
 
 /* Longcheer (lct_tp) glue */

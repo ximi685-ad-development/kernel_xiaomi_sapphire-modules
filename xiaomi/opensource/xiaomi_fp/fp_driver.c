@@ -323,6 +323,7 @@ static int fp_open(struct inode *inode, struct file *filp)
 					      "xiaomi_fp_irq", fp_dev);
 		if (!status) {
 			pr_debug("irq thread request success!\n");
+			fp_dev->irq_requested = true;
 			fp_dev->irq_enabled = 1;
 			fp_disable_irq(fp_dev);
 		} else {
@@ -346,9 +347,28 @@ static int fp_release(struct inode *inode, struct file *filp)
 		fp_disable_irq(fp_dev);
 		free_irq(fp_dev->irq_num, fp_dev);
 	}
+	fp_dev->irq_requested = false;
 	FUNC_EXIT();
 	return status;
 }
+
+void fp_set_pocket_mode(bool in_pocket)
+{
+	struct fp_device *fp_dev = &fp;
+
+	if (fp_dev->pocket_in == in_pocket)
+		return;
+
+	fp_dev->pocket_in = in_pocket;
+	pr_info("pocket %s\n", in_pocket ? "in" : "out");
+
+	if (in_pocket) {
+		fp_irq_set_hw(fp_dev, false);
+	} else if (fp_dev->irq_wanted) {
+		fp_irq_set_hw(fp_dev, true);
+	}
+}
+EXPORT_SYMBOL_GPL(fp_set_pocket_mode);
 
 static unsigned int fp_poll(struct file *filp, poll_table *wait)
 {
@@ -544,6 +564,8 @@ static int fp_remove(struct platform_device *driver_device)
 		fp_dev->irq_enabled = 0;
 		fp_dev->irq_num = 0;
 	}
+	fp_dev->irq_requested = false;
+	fp_dev->irq_wanted = false;
 
 	if (fp_dev->input != NULL) {
 		input_unregister_device(fp_dev->input);

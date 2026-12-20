@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0
+# Pocket judge sysfs interface (/sys/kernel/pocket_judge/inpocket), built
+# as pocket_judge.ko. Calls into focaltech_ts_i2c.ko and xiaomi_fp.ko.
+obj-m += pocket_judge.o
