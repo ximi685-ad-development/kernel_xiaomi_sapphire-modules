@@ -182,7 +182,7 @@ static void pocket_input_disconnect(struct input_handle *handle)
 	kfree(pi);
 }
 
-static const struct input_handler pocket_input_handler = {
+static struct input_handler pocket_input_handler = {
 	.event = pocket_input_event,
 	.match = pocket_input_match,
 	.connect = pocket_input_connect,
