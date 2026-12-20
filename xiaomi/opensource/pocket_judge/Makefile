@@ -3,10 +3,8 @@
 # (TARGET_KERNEL_EXT_MODULES) and by any "make -C <kernel> M=<this dir>" build.
 KERNEL_SRC ?= /lib/modules/$(shell uname -r)/build
 M ?= $(shell pwd)
-MODULE_DIR := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
-KBUILD_OPTIONS += KBUILD_EXTRA_SYMBOLS="$(MODULE_DIR)/../focaltech/Module.symvers $(MODULE_DIR)/../xiaomi_fp/Module.symvers"
 
 all: modules
 
 modules modules_install clean:
-	$(MAKE) -C $(KERNEL_SRC) M=$(M) $@ $(KBUILD_OPTIONS)
+	$(MAKE) -C $(KERNEL_SRC) M=$(M) $@
