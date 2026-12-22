@@ -50,7 +50,12 @@ static DEFINE_MUTEX(pocket_inputs_lock);
 static LIST_HEAD(pocket_inputs);
 static struct work_struct pocket_force_disable_work;
 
-static void pocket_judge_notify_drivers(bool in_pocket)
+/*
+ * symbol_get() returns the raw function entry, while the kernel's cross-DSO
+ * CFI checks expect the function's CFI jump table entry.  The prototypes
+ * below match the exported functions, so skip the call-site CFI check.
+ */
+static void __nocfi pocket_judge_notify_drivers(bool in_pocket)
 {
 	void (*fts_set)(bool) = symbol_get(fts_pocket_set);
 	void (*fp_set)(bool) = symbol_get(fp_set_pocket_mode);
